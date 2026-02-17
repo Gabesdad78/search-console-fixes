@@ -1,0 +1,427 @@
+---
+title: "Technical SEO Audit Checklist: The Complete 2024 Guide"
+description: "A comprehensive technical SEO audit checklist. Identify and fix issues that are holding your website back from ranking higher in search results."
+date: "2024-01-13"
+category: "Technical SEO"
+tags: ["technical seo", "audit", "checklist", "crawling", "indexing"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/technical-seo-audit-checklist/hero.webp"
+  alt: "Technical SEO audit checklist with laptop showing website analysis tools"
+faq:
+  - question: "How often should I do a technical SEO audit?"
+    answer: "Perform a full audit quarterly, with monthly checks of key metrics like Core Web Vitals and index coverage."
+  - question: "What tools do I need for a technical SEO audit?"
+    answer: "Essential tools include Google Search Console, PageSpeed Insights, Screaming Frog (free version available), and a crawler like Sitebulb or Ahrefs."
+  - question: "How long does a technical SEO audit take?"
+    answer: "A comprehensive audit of a small website (under 500 pages) takes 4-8 hours. Larger sites may take several days."
+  - question: "What's the most important part of a technical audit?"
+    answer: "Indexability is most critical - if Google can't crawl and index your pages, nothing else matters for SEO."
+---
+
+A technical SEO audit is essential for identifying issues that prevent your website from ranking well. This comprehensive checklist will guide you through every aspect of a thorough audit.
+
+## Pre-Audit Preparation
+
+### Tools You'll Need
+
+**Free Tools:**
+- Google Search Console
+- Google PageSpeed Insights
+- Google Mobile-Friendly Test
+- Chrome DevTools
+- Screaming Frog (free for 500 URLs)
+
+**Paid Tools (Optional):**
+- Ahrefs or SEMrush
+- Sitebulb
+- DeepCrawl
+- GTmetrix
+
+### Gather Baseline Data
+
+Before starting, collect:
+- Current organic traffic (last 12 months)
+- Keyword rankings
+- Page speed scores
+- Index coverage data
+- Backlink profile
+
+## 1. Crawlability & Indexability
+
+### Robots.txt Check
+
+```
+# Check your robots.txt
+https://yoursite.com/robots.txt
+```
+
+**What to verify:**
+- [ ] No important pages are blocked
+- [ ] Sitemap is referenced
+- [ ] Crawl-delay is appropriate
+- [ ] No conflicting directives
+
+**Common issues:**
+```
+# BAD - Blocks entire site
+User-agent: *
+Disallow: /
+
+# GOOD - Allows everything
+User-agent: *
+Allow: /
+Sitemap: https://yoursite.com/sitemap.xml
+```
+
+### Meta Robots Tags
+
+Check for unintended noindex tags:
+
+```html
+<!-- BAD - Prevents indexing -->
+<meta name="robots" content="noindex">
+
+<!-- GOOD - Allows indexing -->
+<meta name="robots" content="index, follow">
+```
+
+### XML Sitemap
+
+**Verify:**
+- [ ] Sitemap exists and is accessible
+- [ ] All important pages are included
+- [ ] No 404 or redirected URLs
+- [ ] Lastmod dates are accurate
+- [ ] Under 50,000 URLs and 50MB
+
+**Validate with:**
+- Google Search Console
+- XML-Sitemaps.com validator
+
+### Canonical Tags
+
+**Check for:**
+- [ ] Self-referencing canonicals on unique pages
+- [ ] Proper canonicals on duplicate/similar pages
+- [ ] No conflicting canonicals
+- [ ] Absolute URLs (not relative)
+
+```html
+<!-- GOOD -->
+<link rel="canonical" href="https://yoursite.com/page">
+
+<!-- BAD - Relative URL -->
+<link rel="canonical" href="/page">
+```
+
+## 2. Site Architecture
+
+### URL Structure
+
+**Best practices:**
+- [ ] URLs are descriptive and readable
+- [ ] Use hyphens, not underscores
+- [ ] Lowercase only
+- [ ] No unnecessary parameters
+- [ ] Consistent structure across site
+
+```
+GOOD:  /blog/technical-seo-audit
+BAD:   /blog/technical_seo_audit
+BAD:   /blog/post?id=123
+BAD:   /Blog/Technical-SEO-Audit
+```
+
+### Internal Linking
+
+**Check:**
+- [ ] Every page has internal links pointing to it
+- [ ] Important pages have more internal links
+- [ ] Anchor text is descriptive
+- [ ] No orphan pages
+- [ ] Link depth is reasonable (3-4 clicks max)
+
+### Navigation
+
+**Verify:**
+- [ ] Main navigation is crawlable (HTML, not JS-only)
+- [ ] Footer links are present
+- [ ] Breadcrumb navigation implemented
+- [ ] No broken navigation links
+
+## 3. Page Speed & Core Web Vitals
+
+### Test All Page Types
+
+Test these page types separately:
+- Homepage
+- Category pages
+- Product/article pages
+- Search results
+
+### Core Web Vitals Targets
+
+| Metric | Good | Needs Improvement | Poor |
+|--------|------|-------------------|------|
+| LCP | ≤2.5s | ≤4s | >4s |
+| FID | ≤100ms | ≤300ms | >300ms |
+| CLS | ≤0.1 | ≤0.25 | >0.25 |
+| INP | ≤200ms | ≤500ms | >500ms |
+| TTFB | ≤800ms | ≤1800ms | >1800ms |
+
+### Common Speed Issues
+
+**Images:**
+- [ ] Properly sized
+- [ ] WebP format where possible
+- [ ] Lazy loading implemented
+- [ ] Width/height attributes set
+
+**JavaScript:**
+- [ ] Minimize render-blocking JS
+- [ ] Defer non-critical scripts
+- [ ] Code split where possible
+
+**CSS:**
+- [ ] Minimize render-blocking CSS
+- [ ] Remove unused CSS
+- [ ] Inline critical CSS
+
+**Server:**
+- [ ] Enable compression (Gzip/Brotli)
+- [ ] Use CDN for static assets
+- [ ] Enable browser caching
+
+## 4. Mobile-Friendliness
+
+### Mobile Usability Check
+
+**In Google Search Console:**
+- [ ] No mobile usability errors
+- [ ] Text is readable without zooming
+- [ ] Tap targets are appropriately sized
+- [ ] Content fits within viewport
+
+### Responsive Design
+
+**Verify:**
+- [ ] Viewport meta tag present
+- [ ] Media queries work correctly
+- [ ] Images scale properly
+- [ ] No horizontal scrolling
+
+```html
+<!-- Required viewport tag -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+### Mobile-First Indexing
+
+**Check:**
+- [ ] Mobile and desktop content match
+- [ ] Structured data present on mobile
+- [ ] Mobile page speed is optimized
+
+## 5. HTTPS & Security
+
+### SSL Certificate
+
+**Verify:**
+- [ ] Valid SSL certificate installed
+- [ ] HTTPS enforced (redirects HTTP to HTTPS)
+- [ ] No mixed content warnings
+- [ ] HSTS header configured
+
+### Security Headers
+
+**Check for:**
+- [ ] Content-Security-Policy
+- [ ] X-Frame-Options
+- [ ] X-Content-Type-Options
+- [ ] Referrer-Policy
+
+## 6. Structured Data
+
+### Schema.org Implementation
+
+**Common types to check:**
+- [ ] Organization
+- [ ] WebSite
+- [ ] WebPage
+- [ ] Article/BlogPosting
+- [ ] BreadcrumbList
+- [ ] FAQPage (if applicable)
+
+### Validation
+
+**Test with:**
+- Google's Rich Results Test
+- Schema.org Validator
+- Search Console Enhancements report
+
+### Common Errors
+
+- [ ] No syntax errors
+- [ ] Required properties present
+- [ ] Values match content
+- [ ] No conflicting schemas
+
+## 7. Content Quality
+
+### Duplicate Content
+
+**Check for:**
+- [ ] Duplicate title tags
+- [ ] Duplicate meta descriptions
+- [ ] Duplicate H1 tags
+- [ ] Near-duplicate content
+- [ ] URL parameter duplicates
+
+**Tools:**
+- Screaming Frog
+- Siteliner
+- Copyscape
+
+### Title Tags
+
+**Verify:**
+- [ ] Unique on every page
+- [ ] 50-60 characters
+- [ ] Include target keyword
+- [ ] Descriptive and compelling
+
+### Meta Descriptions
+
+**Check:**
+- [ ] Unique on every page
+- [ ] 150-160 characters
+- [ ] Include call-to-action
+- [ ] Accurately describe content
+
+### Heading Structure
+
+**Verify:**
+- [ ] One H1 per page
+- [ ] Logical hierarchy (H1 → H2 → H3)
+- [ ] Keywords in headings (naturally)
+- [ ] No skipped levels
+
+## 8. International SEO (if applicable)
+
+### Hreflang Tags
+
+**Check:**
+- [ ] Implemented correctly
+- [ ] Self-referencing included
+- [ ] X-default specified
+- [ ] No conflicting tags
+
+```html
+<link rel="alternate" hreflang="en-us" href="https://example.com/en-us/page" />
+<link rel="alternate" hreflang="en-gb" href="https://example.com/en-gb/page" />
+<link rel="alternate" hreflang="x-default" href="https://example.com/page" />
+```
+
+## 9. JavaScript SEO
+
+### Rendering
+
+**Verify:**
+- [ ] Content is in initial HTML
+- [ ] Important links are HTML, not JS-generated
+- [ ] Lazy-loaded content is discoverable
+
+### Testing
+
+**Use:**
+- Mobile-Friendly Test (view rendered page)
+- URL Inspection Tool in Search Console
+- Chrome DevTools (disable JavaScript)
+
+## 10. Log File Analysis (Advanced)
+
+### What to Check
+
+**If you have access to server logs:**
+- [ ] Crawl budget allocation
+- [ ] Most crawled pages
+- [ ] Crawl errors
+- [ ] Crawl frequency
+
+## Audit Report Template
+
+### Executive Summary
+
+```
+Website: [URL]
+Audit Date: [Date]
+Auditor: [Name]
+Total Pages: [Number]
+```
+
+### Critical Issues (Fix Immediately)
+
+| Issue | Pages Affected | Impact | Recommended Action |
+|-------|---------------|--------|-------------------|
+| [Issue] | [Count] | High | [Action] |
+
+### High Priority (Fix This Week)
+
+| Issue | Pages Affected | Impact | Recommended Action |
+|-------|---------------|--------|-------------------|
+| [Issue] | [Count] | Medium | [Action] |
+
+### Medium Priority (Fix This Month)
+
+| Issue | Pages Affected | Impact | Recommended Action |
+|-------|---------------|--------|-------------------|
+| [Issue] | [Count] | Low | [Action] |
+
+### Quick Wins
+
+- [Quick win 1]
+- [Quick win 2]
+- [Quick win 3]
+
+## Post-Audit Actions
+
+### Prioritize Fixes
+
+1. **Critical** - Indexability issues
+2. **High** - Core Web Vitals, mobile usability
+3. **Medium** - Content optimization
+4. **Low** - Enhancements
+
+### Track Progress
+
+Create a spreadsheet to track:
+- Issue identified
+- Priority
+- Owner
+- Status
+- Date fixed
+- Result
+
+## Tools Summary
+
+| Purpose | Free Tool | Paid Alternative |
+|---------|-----------|------------------|
+| Crawling | Screaming Frog (500 URLs) | Sitebulb, DeepCrawl |
+| Speed | PageSpeed Insights | GTmetrix Pro |
+| Backlinks | Search Console | Ahrefs, SEMrush |
+| Rankings | Search Console | SEMrush, Ahrefs |
+| Structured Data | Rich Results Test | Schema App |
+
+## Next Steps
+
+After completing your audit:
+
+1. [Fix crawl errors](/blog/fix-crawl-errors-search-console)
+2. [Improve page speed](/blog/improve-page-speed)
+3. [Optimize Core Web Vitals](/blog/optimize-core-web-vitals)
+4. [Fix mobile usability issues](/blog/fix-mobile-usability-issues)
+
+## Conclusion
+
+Regular technical SEO audits are crucial for maintaining a healthy website. Use this checklist quarterly to catch issues before they impact your rankings. Remember, technical SEO is foundational—without it, your content and link building efforts won't reach their full potential.

@@ -1,0 +1,442 @@
+---
+title: "How to Improve Page Speed: A Complete Guide"
+description: "Learn proven techniques to improve your website's page speed. From image optimization to code minification, speed up your site today."
+date: "2024-01-06"
+category: "Performance"
+tags: ["page speed", "performance", "optimization", "core web vitals", "loading"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/improve-page-speed/hero.webp"
+  alt: "Website performance dashboard showing loading speed metrics and optimization scores"
+faq:
+  - question: "Why is page speed important for SEO?"
+    answer: "Page speed is a ranking factor for Google. Faster sites provide better user experience, leading to lower bounce rates and higher engagement."
+  - question: "What is a good page load time?"
+    answer: "Aim for under 3 seconds for the main content to load. Under 2 seconds is excellent. Google's Core Web Vitals target LCP under 2.5 seconds."
+  - question: "How do I measure page speed?"
+    answer: "Use Google PageSpeed Insights, GTmetrix, WebPageTest, or Chrome DevTools Lighthouse panel."
+  - question: "Does page speed affect conversions?"
+    answer: "Yes, studies show that every second of delay reduces conversions by 7%. Faster sites have better conversion rates."
+---
+
+Page speed is critical for both SEO and user experience. A faster website ranks better, converts more visitors, and keeps users engaged. This comprehensive guide covers everything you need to speed up your site.
+
+## Why Page Speed Matters
+
+### SEO Impact
+- Google uses page speed as a ranking factor
+- Core Web Vitals are part of the page experience signal
+- Slow sites may be crawled less frequently
+
+### User Experience Impact
+- 53% of mobile users abandon sites that take over 3 seconds
+- Each second of delay reduces conversions by 7%
+- Faster sites have lower bounce rates
+
+## Measuring Page Speed
+
+### Key Metrics
+
+**Core Web Vitals:**
+- **LCP** (Largest Contentful Paint): Loading performance
+- **FID** (First Input Delay): Interactivity
+- **CLS** (Cumulative Layout Shift): Visual stability
+
+**Additional Metrics:**
+- **TTFB** (Time to First Byte): Server response time
+- **FCP** (First Contentful Paint): First visible content
+- **TBT** (Total Blocking Time): Main thread blocking
+
+### Testing Tools
+
+**Google PageSpeed Insights**
+- Analyzes mobile and desktop
+- Provides specific recommendations
+- Shows Core Web Vitals
+
+**GTmetrix**
+- Detailed performance reports
+- Waterfall charts
+- Historical tracking
+
+**WebPageTest**
+- Multiple test locations
+- Connection speed options
+- Video comparison
+
+## Image Optimization
+
+### Choose the Right Format
+
+```
+Format        Best For                        Size Reduction
+------        --------                        --------------
+WebP          Photos, general use             25-35% vs JPEG
+AVIF          Next-gen photos                 50% vs JPEG
+JPEG          Photographs                     Baseline
+PNG           Graphics with transparency      Lossless
+SVG           Icons, logos                    Scalable
+```
+
+### Compress Images
+
+**Online Tools:**
+- [Squoosh](https://squoosh.app) - Google's image optimizer
+- [TinyPNG](https://tinypng.com) - PNG/JPEG compression
+- [ImageOptim](https://imageoptim.com) - Mac desktop app
+
+**Command Line:**
+```bash
+# Install imagemin
+npm install imagemin imagemin-webp
+
+# Convert to WebP
+imagemin src/images/* --out-dir=dist/images --plugin=webp
+```
+
+### Responsive Images
+
+```html
+<!-- Serve different sizes -->
+<img 
+  src="image-800.jpg"
+  srcset="image-400.jpg 400w,
+          image-800.jpg 800w,
+          image-1200.jpg 1200w"
+  sizes="(max-width: 600px) 400px,
+         (max-width: 1000px) 800px,
+         1200px"
+  alt="Description"
+>
+
+<!-- Next.js Image component -->
+import Image from 'next/image';
+
+<Image
+  src="/photo.jpg"
+  alt="Description"
+  width={800}
+  height={600}
+  priority
+/>
+```
+
+### Lazy Loading
+
+```html
+<!-- Native lazy loading -->
+<img src="image.jpg" loading="lazy" alt="Description">
+
+<!-- Intersection Observer for older browsers -->
+<img 
+  data-src="image.jpg" 
+  class="lazyload" 
+  alt="Description"
+>
+
+<script>
+  const images = document.querySelectorAll('.lazyload');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target;
+        img.src = img.dataset.src;
+        observer.unobserve(img);
+      }
+    });
+  });
+  images.forEach(img => observer.observe(img));
+</script>
+```
+
+## Minimize CSS and JavaScript
+
+### Minification
+
+**CSS:**
+```bash
+# Using clean-css
+npm install clean-css-cli
+npx cleancss -o style.min.css style.css
+```
+
+**JavaScript:**
+```bash
+# Using Terser
+npm install terser
+npx terser script.js -o script.min.js
+```
+
+### Remove Unused Code
+
+**PurgeCSS:**
+```javascript
+// purgecss.config.js
+module.exports = {
+  content: ['src/**/*.html', 'src/**/*.js'],
+  css: ['src/css/style.css'],
+  output: 'dist/css/',
+};
+```
+
+**Chrome DevTools Coverage:**
+1. Open DevTools → More Tools → Coverage
+2. Click record button
+3. Interact with page
+4. Identify unused code (red bars)
+
+### Code Splitting
+
+**Dynamic Imports:**
+```javascript
+// Load module only when needed
+const heavyModule = await import('./heavyModule.js');
+```
+
+**Route-based Splitting (Next.js):**
+```javascript
+// Automatic code splitting per route
+// Each page becomes its own JavaScript bundle
+```
+
+## Optimize Fonts
+
+### Use Modern Formats
+
+```css
+/* WOFF2 is most efficient */
+@font-face {
+  font-family: 'MyFont';
+  src: url('font.woff2') format('woff2'),
+       url('font.woff') format('woff');
+  font-display: swap;
+}
+```
+
+### Font Display Strategy
+
+```css
+/* font-display options */
+font-display: auto;      /* Browser decides */
+font-display: block;     /* Short invisible period */
+font-display: swap;      /* Show fallback immediately (recommended) */
+font-display: fallback;  /* Short swap period */
+font-display: optional;  /* May not load at all */
+```
+
+### Preload Critical Fonts
+
+```html
+<link rel="preload" href="/fonts/critical.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+### System Font Stack
+
+```css
+/* Fastest loading - no external fonts */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
+               'Helvetica Neue', Arial, sans-serif;
+}
+```
+
+## Enable Compression
+
+### Gzip (Apache)
+
+```apache
+# .htaccess
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript
+</IfModule>
+```
+
+### Brotli (Nginx)
+
+```nginx
+# nginx.conf
+brotli on;
+brotli_types text/plain text/css application/javascript;
+```
+
+### Verify Compression
+
+```bash
+curl -H "Accept-Encoding: gzip" -I https://yoursite.com/style.css
+```
+
+## Optimize Server Response
+
+### Enable Caching
+
+**Browser Caching (Apache):**
+```apache
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+```
+
+**Cache Headers (Nginx):**
+```nginx
+location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
+  expires 1y;
+  add_header Cache-Control "public, immutable";
+}
+```
+
+### Use a CDN
+
+**Popular CDNs:**
+- Cloudflare (free tier)
+- Vercel Edge Network
+- AWS CloudFront
+- Fastly
+
+**CDN Benefits:**
+- Reduced server load
+- Faster global delivery
+- DDoS protection
+- HTTP/2 and HTTP/3 support
+
+### Database Optimization
+
+**Query Optimization:**
+```sql
+-- Add indexes for frequently queried columns
+CREATE INDEX idx_user_email ON users(email);
+
+-- Use EXPLAIN to analyze queries
+EXPLAIN SELECT * FROM users WHERE email = 'test@example.com';
+```
+
+**Caching:**
+- Redis for session storage
+- Query result caching
+- Object caching (WordPress)
+
+## Reduce Redirects
+
+### Redirect Chain Example
+
+```
+BAD:  /old-page → /temp-page → /new-page
+GOOD: /old-page → /new-page
+```
+
+### Audit Redirects
+
+```bash
+# Using curl
+curl -I -L https://yoursite.com/page
+
+# Using Screaming Frog
+# Check Redirect Chains report
+```
+
+## Optimize Third-Party Scripts
+
+### Audit Scripts
+
+**Chrome DevTools:**
+1. Network tab
+2. Filter by "3rd-party"
+3. Check loading times
+
+### Lazy Load Non-Critical Scripts
+
+```html
+<!-- Defer non-critical scripts -->
+<script src="analytics.js" defer></script>
+
+<!-- Async for independent scripts -->
+<script src="chat-widget.js" async></script>
+
+<!-- Load on interaction -->
+<button onclick="loadChat()">Open Chat</button>
+<script>
+  function loadChat() {
+    const script = document.createElement('script');
+    script.src = 'chat-widget.js';
+    document.body.appendChild(script);
+  }
+</script>
+```
+
+### Self-Host Critical Fonts
+
+```html
+<!-- Instead of Google Fonts CDN -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<!-- Self-host for better control -->
+<link rel="stylesheet" href="/fonts/fonts.css">
+```
+
+## Preload Critical Resources
+
+```html
+<!-- Preload critical CSS -->
+<link rel="preload" href="/css/critical.css" as="style">
+
+<!-- Preload hero image -->
+<link rel="preload" href="/images/hero.webp" as="image">
+
+<!-- Preconnect to external domains -->
+<link rel="preconnect" href="https://cdn.example.com">
+<link rel="dns-prefetch" href="https://fonts.googleapis.com">
+```
+
+## Page Speed Checklist
+
+### Quick Wins (Under 1 Hour)
+- [ ] Enable compression (Gzip/Brotli)
+- [ ] Enable browser caching
+- [ ] Compress all images
+- [ ] Minify CSS/JS
+- [ ] Add width/height to images
+
+### Medium Effort (1-4 Hours)
+- [ ] Implement lazy loading
+- [ ] Optimize fonts
+- [ ] Remove unused CSS/JS
+- [ ] Self-host critical fonts
+- [ ] Optimize third-party scripts
+
+### Larger Projects (Half Day+)
+- [ ] Implement CDN
+- [ ] Database optimization
+- [ ] Code splitting
+- [ ] Server response optimization
+- [ ] Implement service worker
+
+## Monitoring Page Speed
+
+### Set Up Alerts
+
+**Google Search Console:**
+- Core Web Vitals report
+- Page experience report
+
+**Real User Monitoring (RUM):**
+- Vercel Analytics
+- Cloudflare Web Analytics
+- Custom RUM implementation
+
+### Regular Testing Schedule
+
+- **Weekly**: Quick PageSpeed Insights check
+- **Monthly**: Full performance audit
+- **Quarterly**: Competitive analysis
+
+## Next Steps
+
+1. [Optimize Core Web Vitals](/blog/optimize-core-web-vitals)
+2. [Implement lazy loading](/blog/lazy-loading-images)
+3. [Set up performance monitoring](/blog/performance-monitoring)
+
+## Conclusion
+
+Page speed optimization is an ongoing process. Start with the quick wins, then tackle larger projects. Regularly monitor your performance and keep optimizing as your site grows.

@@ -1,0 +1,125 @@
+backend:
+  name: git-gateway
+  branch: main
+  repo: your-username/seo-fixes-hub
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+site_url: https://seofixeshub.com
+display_url: https://seofixeshub.com
+logo_url: /images/logo.png
+
+slug:
+  encoding: "ascii"
+  clean_accents: true
+
+collections:
+  - name: "posts"
+    label: "Posts"
+    folder: "content/posts"
+    create: true
+    slug: "{{slug}}"
+    preview_path: "blog/{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Description", name: "description", widget: "text", required: true }
+      - { label: "Slug", name: "slug", widget: "string", required: true, hint: "URL-friendly version of the title" }
+      - { label: "Publish Date", name: "date", widget: "datetime", required: true }
+      - { label: "Updated Date", name: "updated", widget: "datetime", required: false }
+      - { 
+          label: "Category", 
+          name: "category", 
+          widget: "select", 
+          options: [
+            "Search Console",
+            "Next.js SEO",
+            "Technical SEO",
+            "Performance",
+            "Content SEO",
+            "Local SEO"
+          ],
+          required: true 
+        }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+      - { label: "Author", name: "author", widget: "string", default: "SEO Fixes Hub" }
+      - label: "Hero Image"
+        name: "heroImage"
+        widget: "object"
+        fields:
+          - { label: "Image", name: "src", widget: "image", required: true }
+          - { label: "Alt Text", name: "alt", widget: "string", required: true, hint: "Descriptive alt text for SEO" }
+          - { label: "Credit Name", name: "creditName", widget: "string", required: false }
+          - { label: "Credit URL", name: "creditUrl", widget: "string", required: false }
+          - { label: "License", name: "license", widget: "string", required: false }
+      - { label: "Additional Images", name: "images", widget: "list", required: false, field: { label: "Image", name: "image", widget: "image" } }
+      - label: "YouTube Video"
+        name: "youtube"
+        widget: "object"
+        required: false
+        fields:
+          - { label: "Video ID", name: "videoId", widget: "string", required: false, hint: "YouTube video ID (e.g., dQw4w9WgXcQ)" }
+          - { label: "Title", name: "title", widget: "string", required: false }
+          - { label: "Description", name: "description", widget: "text", required: false }
+      - label: "FAQ"
+        name: "faq"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "Question", name: "question", widget: "string" }
+          - { label: "Answer", name: "answer", widget: "text" }
+      - label: "Generated Content (Read-only)"
+        name: "generated"
+        widget: "object"
+        fields:
+          - { label: "Image Prompt", name: "imagePrompt", widget: "text", required: false, hint: "Auto-generated image prompt - copy to AI tool" }
+          - { label: "YouTube Outline", name: "youtubeOutline", widget: "text", required: false, hint: "Auto-generated YouTube video outline" }
+      - { label: "Body", name: "body", widget: "markdown", required: true }
+
+  - name: "pages"
+    label: "Pages"
+    folder: "content/pages"
+    create: true
+    slug: "{{slug}}"
+    preview_path: "{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Description", name: "description", widget: "text", required: true }
+      - { label: "Slug", name: "slug", widget: "string", required: true }
+      - { label: "Publish Date", name: "date", widget: "datetime", required: true }
+      - { label: "Updated Date", name: "updated", widget: "datetime", required: false }
+      - label: "Hero Image"
+        name: "heroImage"
+        widget: "object"
+        required: false
+        fields:
+          - { label: "Image", name: "src", widget: "image", required: false }
+          - { label: "Alt Text", name: "alt", widget: "string", required: false }
+      - { label: "Body", name: "body", widget: "markdown", required: true }
+
+  - name: "glossary"
+    label: "Glossary Terms"
+    folder: "content/glossary"
+    create: true
+    slug: "{{slug}}"
+    preview_path: "glossary/{{slug}}"
+    fields:
+      - { label: "Term", name: "term", widget: "string", required: true }
+      - { label: "Slug", name: "slug", widget: "string", required: true, hint: "URL-friendly version of the term" }
+      - { label: "Definition", name: "definition", widget: "text", required: true }
+      - { 
+          label: "Category", 
+          name: "category", 
+          widget: "select", 
+          options: [
+            "General",
+            "Technical",
+            "On-Page",
+            "Off-Page",
+            "Analytics",
+            "Development"
+          ],
+          required: true 
+        }
+      - { label: "Related Terms", name: "relatedTerms", widget: "list", required: false, field: { label: "Term Slug", name: "slug", widget: "string" } }
+      - { label: "Extended Content", name: "body", widget: "markdown", required: false }

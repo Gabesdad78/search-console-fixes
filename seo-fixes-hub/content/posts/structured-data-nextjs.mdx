@@ -1,0 +1,364 @@
+---
+title: "Implementing Structured Data in Next.js"
+description: "Learn how to add Schema.org structured data to your Next.js site for rich snippets and better search visibility."
+date: "2024-01-05"
+category: "Next.js SEO"
+tags: ["next.js", "structured data", "schema", "json-ld", "rich snippets"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/structured-data-nextjs/hero.webp"
+  alt: "JSON-LD structured data code example showing schema markup"
+faq:
+  - question: "What is structured data?"
+    answer: "Structured data is a standardized format for providing information about a page and classifying its content, using Schema.org vocabulary."
+  - question: "Does structured data help SEO?"
+    answer: "While not a direct ranking factor, structured data can enable rich snippets which improve click-through rates and visibility."
+  - question: "What format should I use for structured data?"
+    answer: "JSON-LD is the recommended format by Google. It's easier to implement and maintain than Microdata or RDFa."
+  - question: "How do I test my structured data?"
+    answer: "Use Google's Rich Results Test or Schema Markup Validator to check your structured data for errors."
+---
+
+Structured data helps search engines understand your content better and can enable rich snippets in search results. This guide shows you how to implement Schema.org structured data in Next.js.
+
+## What is Structured Data?
+
+Structured data is standardized markup that describes your page content using Schema.org vocabulary. It helps search engines understand:
+- What your page is about
+- The type of content (article, product, event, etc.)
+- Key information like ratings, prices, dates
+
+## Why Use Structured Data?
+
+### Benefits
+- **Rich snippets** - Enhanced search results with stars, images, prices
+- **Better understanding** - Search engines comprehend your content
+- **Voice search** - Helps with voice assistant responses
+- **Knowledge Graph** - May appear in knowledge panels
+
+### Common Rich Snippets
+- Article headlines and images
+- Product prices and availability
+- Review stars and ratings
+- Event dates and locations
+- FAQ dropdowns
+- How-to steps
+
+## JSON-LD Format
+
+Google recommends JSON-LD (JavaScript Object Notation for Linked Data). It's:
+- Easy to read and write
+- Separated from HTML content
+- Flexible and extensible
+
+### Basic Structure
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Article Title",
+  "author": {
+    "@type": "Person",
+    "name": "Author Name"
+  }
+}
+```
+
+## Implementing in Next.js
+
+### Using Next.js Script Component
+
+```tsx
+// app/blog/[slug]/page.tsx
+import Script from 'next/script';
+
+export default function BlogPost({ post }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    image: post.heroImage.src,
+    datePublished: post.date,
+    dateModified: post.updated,
+    author: {
+      '@type': 'Organization',
+      name: post.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SEO Fixes Hub',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://seofixeshub.com/logo.png',
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://seofixeshub.com/blog/${post.slug}`,
+    },
+  };
+
+  return (
+    <>
+      <Script
+        id="blog-post-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <article>
+        {/* Article content */}
+      </article>
+    </>
+  );
+}
+```
+
+### Reusable Schema Components
+
+```tsx
+// components/JsonLd.tsx
+interface JsonLdProps {
+  data: Record<string, any>;
+}
+
+export default function JsonLd({ data }: JsonLdProps) {
+  return (
+    <Script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
+```
+
+```tsx
+// Usage
+import JsonLd from '@/components/JsonLd';
+
+<JsonLd data={{
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Title',
+}} />
+```
+
+## Common Schema Types
+
+### Organization Schema
+
+```tsx
+// app/layout.tsx
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'SEO Fixes Hub',
+  url: 'https://seofixeshub.com',
+  logo: 'https://seofixeshub.com/logo.png',
+  sameAs: [
+    'https://twitter.com/seofixeshub',
+    'https://github.com/seofixeshub',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    email: 'hello@seofixeshub.com',
+    contactType: 'customer support',
+  },
+};
+```
+
+### Website Schema
+
+```tsx
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'SEO Fixes Hub',
+  url: 'https://seofixeshub.com',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: 'https://seofixeshub.com/search?q={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+```
+
+### Breadcrumb Schema
+
+```tsx
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://seofixeshub.com',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: 'https://seofixeshub.com/blog',
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Article Title',
+      item: 'https://seofixeshub.com/blog/article',
+    },
+  ],
+};
+```
+
+### FAQ Schema
+
+```tsx
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is structured data?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Structured data is a standardized format for providing information about a page.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does it help SEO?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Structured data can enable rich snippets which improve visibility.',
+      },
+    },
+  ],
+};
+```
+
+### Product Schema
+
+```tsx
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'Product Name',
+  image: 'https://example.com/product.jpg',
+  description: 'Product description',
+  brand: {
+    '@type': 'Brand',
+    name: 'Brand Name',
+  },
+  offers: {
+    '@type': 'Offer',
+    url: 'https://example.com/product',
+    priceCurrency: 'USD',
+    price: '99.99',
+    availability: 'https://schema.org/InStock',
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '4.5',
+    reviewCount: '100',
+  },
+};
+```
+
+## Testing Structured Data
+
+### Google's Rich Results Test
+
+1. Go to [search.google.com/test/rich-results](https://search.google.com/test/rich-results)
+2. Enter your URL or paste code
+3. Click "Test URL"
+4. Review results and fix errors
+
+### Schema Markup Validator
+
+1. Go to [validator.schema.org](https://validator.schema.org)
+2. Paste your JSON-LD code
+3. Check for warnings and errors
+
+### Chrome DevTools
+
+1. Open DevTools
+2. Go to Elements tab
+3. Search for "application/ld+json"
+4. Verify script is in `<head>`
+
+## Best Practices
+
+### 1. Use the Most Specific Type
+
+```json
+// Good - specific type
+{
+  "@type": "BlogPosting"
+}
+
+// Less specific
+{
+  "@type": "Article"
+}
+```
+
+### 2. Include Required Properties
+
+Each schema type has required properties. Check Schema.org documentation.
+
+### 3. Use Absolute URLs
+
+```json
+// Good
+"image": "https://example.com/image.jpg"
+
+// Bad
+"image": "/image.jpg"
+```
+
+### 4. Keep Data Accurate
+
+- Match visible content
+- Update when content changes
+- Don't markup hidden content
+
+### 5. Validate Before Deploying
+
+Always test structured data before going live.
+
+## Troubleshooting
+
+### Schema Not Appearing
+
+- Check JSON syntax
+- Verify script is in `<head>`
+- Test with Rich Results Tool
+
+### Rich Snippets Not Showing
+
+- Google doesn't guarantee rich snippets
+- May take time to appear
+- Ensure content quality is high
+
+### Validation Errors
+
+- Check required properties
+- Verify data types
+- Use correct Schema.org types
+
+## Next Steps
+
+1. [Test your structured data](/blog/test-structured-data)
+2. [Add product schema](/blog/product-schema-guide)
+3. [Implement FAQ schema](/blog/faq-schema-guide)
+
+## Conclusion
+
+Structured data is a powerful tool for improving your search presence. By implementing the patterns in this guide, you'll help search engines understand your content and potentially earn rich snippets in search results.

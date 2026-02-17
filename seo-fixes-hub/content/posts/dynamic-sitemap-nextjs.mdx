@@ -1,0 +1,339 @@
+---
+title: "Dynamic Sitemap Generation in Next.js"
+description: "Learn how to create dynamic sitemaps in Next.js that automatically update with your content. Includes code examples for App Router."
+date: "2024-01-08"
+category: "Next.js SEO"
+tags: ["next.js", "sitemap", "dynamic", "seo", "app router"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/dynamic-sitemap-nextjs/hero.webp"
+  alt: "XML sitemap code showing URL entries with lastmod and priority tags"
+faq:
+  - question: "Does Next.js generate sitemaps automatically?"
+    answer: "No, you need to create a sitemap.ts file or API route to generate sitemaps dynamically based on your content."
+  - question: "How often should I update my sitemap?"
+    answer: "Update your sitemap whenever you publish new content. With dynamic generation, this happens automatically."
+  - question: "Can I have multiple sitemaps in Next.js?"
+    answer: "Yes, you can create multiple sitemap files for different content types or use a sitemap index."
+  - question: "Where should I submit my sitemap?"
+    answer: "Submit your sitemap in Google Search Console and Bing Webmaster Tools. Also reference it in your robots.txt file."
+---
+
+A sitemap helps search engines discover and index your content. In Next.js, you can generate dynamic sitemaps that automatically update when your content changes. This guide shows you how.
+
+## What is a Sitemap?
+
+A sitemap is an XML file that lists all important pages on your website. It tells search engines:
+- Which pages exist
+- When they were last updated
+- How often they change
+- Their relative importance
+
+## Sitemap in Next.js App Router
+
+### Basic Sitemap
+
+Create a `sitemap.ts` file in your `app` directory:
+
+```typescript
+// app/sitemap.ts
+import { MetadataRoute } from 'next';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    {
+      url: 'https://example.com',
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 1,
+    },
+    {
+      url: 'https://example.com/about',
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: 'https://example.com/blog',
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.5,
+    },
+  ];
+}
+```
+
+### Dynamic Sitemap with Content
+
+```typescript
+// app/sitemap.ts
+import { MetadataRoute } from 'next';
+import { getAllPosts } from '@/lib/content';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getAllPosts();
+  
+  const postUrls = posts.map((post) => ({
+    url: `https://example.com/blog/${post.slug}`,
+    lastModified: post.updated || post.date,
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  }));
+  
+  const routes = [
+    '',
+    '/about',
+    '/blog',
+    '/contact',
+  ].map((route) => ({
+    url: `https://example.com${route}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: route === '' ? 1 : 0.8,
+  }));
+  
+  return [...routes, ...postUrls];
+}
+```
+
+## Advanced Sitemap Patterns
+
+### Multiple Sitemaps (Sitemap Index)
+
+For large sites, create multiple sitemaps:
+
+```typescript
+// app/sitemap.xml/route.ts
+import { getAllPosts, getAllCategories } from '@/lib/content';
+
+export async function GET() {
+  const baseUrl = 'https://example.com';
+  
+  const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${baseUrl}/sitemap-pages.xml</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemap-posts.xml</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/sitemap-categories.xml</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>
+</sitemapindex>`;
+
+  return new Response(sitemapIndex, {
+    headers: {
+      'Content-Type': 'application/xml',
+    },
+  });
+}
+```
+
+```typescript
+// app/sitemap-posts.xml/route.ts
+import { getAllPosts } from '@/lib/content';
+
+export async function GET() {
+  const posts = await getAllPosts();
+  
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  ${posts.map(post => `
+  <url>
+    <loc>https://example.com/blog/${post.slug}</loc>
+    <lastmod>${new Date(post.updated || post.date).toISOString()}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  `).join('')}
+</urlset>`;
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml',
+    },
+  });
+}
+```
+
+### Image Sitemap
+
+```typescript
+// app/sitemap-images.xml/route.ts
+import { getAllPosts } from '@/lib/content';
+
+export async function GET() {
+  const posts = await getAllPosts();
+  
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  ${posts.map(post => `
+  <url>
+    <loc>https://example.com/blog/${post.slug}</loc>
+    <image:image>
+      <image:loc>${post.heroImage.src}</image:loc>
+      <image:title>${post.title}</image:title>
+      <image:caption>${post.description}</image:caption>
+    </image:image>
+    ${post.images?.map(img => `
+    <image:image>
+      <image:loc>${img}</image:loc>
+    </image:image>
+    `).join('')}
+  </url>
+  `).join('')}
+</urlset>`;
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml',
+    },
+  });
+}
+```
+
+## Sitemap Best Practices
+
+### URL Limits
+
+- Maximum 50,000 URLs per sitemap
+- Maximum 50MB uncompressed
+- Use sitemap index for larger sites
+
+### Priority Guidelines
+
+| Priority | Use For |
+|----------|---------|
+| 1.0 | Homepage |
+| 0.8-0.9 | Important landing pages |
+| 0.5-0.7 | Regular content pages |
+| 0.3-0.4 | Less important pages |
+| 0.1-0.2 | Archive/old content |
+
+### Change Frequency
+
+```typescript
+const changeFrequency = {
+  homepage: 'daily',
+  blog: 'weekly',
+  products: 'weekly',
+  categories: 'monthly',
+  static: 'yearly',
+};
+```
+
+## Adding Sitemap to Robots.txt
+
+```typescript
+// app/robots.ts
+import { MetadataRoute } from 'next';
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+    },
+    sitemap: 'https://example.com/sitemap.xml',
+  };
+}
+```
+
+Or for multiple sitemaps:
+
+```
+# robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml
+Sitemap: https://example.com/sitemap-images.xml
+```
+
+## Submitting to Search Engines
+
+### Google Search Console
+
+1. Go to Search Console
+2. Select your property
+3. Go to "Sitemaps" in the left menu
+4. Enter sitemap URL: `sitemap.xml`
+5. Click "Submit"
+
+### Bing Webmaster Tools
+
+1. Go to Bing Webmaster Tools
+2. Select your site
+3. Go to "Sitemaps"
+4. Submit your sitemap URL
+
+## Testing Your Sitemap
+
+### Online Validators
+
+- [XML Sitemap Validator](https://www.xml-sitemaps.com/validate-xml-sitemap.html)
+- [Google Search Console Sitemap Report](https://search.google.com/search-console/sitemaps)
+
+### Manual Testing
+
+```bash
+# Check sitemap is accessible
+curl -I https://yoursite.com/sitemap.xml
+
+# View sitemap content
+curl https://yoursite.com/sitemap.xml
+
+# Validate XML structure
+xmllint --noout sitemap.xml
+```
+
+## Troubleshooting
+
+### Sitemap Not Found
+
+**Check:**
+- File is in correct location (`app/sitemap.ts` or `app/sitemap.xml/route.ts`)
+- Server is running
+- No build errors
+
+### URLs Not Appearing
+
+**Common causes:**
+- Data fetching failed
+- Async function not awaited
+- Empty data array
+
+### Invalid XML Errors
+
+**Check for:**
+- Special characters in URLs (must be escaped)
+- Proper XML encoding
+- Valid date formats
+
+```typescript
+// Escape special characters
+function escapeXml(unsafe: string): string {
+  return unsafe.replace(/[<>&'"]/g, (c) => ({
+    '<': '&lt;',
+    '>': '&gt;',
+    '&': '&amp;',
+    "'": '&apos;',
+    '"': '&quot;',
+  })[c]);
+}
+```
+
+## Next Steps
+
+1. [Submit your sitemap to Search Console](/blog/submit-sitemap-search-console)
+2. [Monitor index coverage](/blog/monitor-index-coverage)
+3. [Fix sitemap errors](/blog/fix-sitemap-errors)
+
+## Conclusion
+
+Dynamic sitemaps ensure search engines always have an up-to-date list of your content. By implementing the patterns in this guide, you'll improve your site's discoverability and indexing efficiency.

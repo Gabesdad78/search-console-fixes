@@ -1,0 +1,464 @@
+---
+title: "Next.js SEO: The Complete Guide for 2024"
+description: "Master SEO in Next.js with this comprehensive guide. Learn metadata, dynamic rendering, sitemaps, and performance optimization techniques."
+date: "2024-01-14"
+category: "Next.js SEO"
+tags: ["next.js", "seo", "metadata", "performance", "app router"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/next-js-seo-complete-guide/hero.webp"
+  alt: "Next.js code editor showing SEO metadata configuration with React components"
+faq:
+  - question: "Does Next.js help with SEO?"
+    answer: "Yes, Next.js provides excellent SEO capabilities through server-side rendering, static generation, and built-in metadata support."
+  - question: "Should I use App Router or Pages Router for SEO?"
+    answer: "App Router is recommended for new projects as it offers better performance and simpler metadata configuration."
+  - question: "How do I add meta tags in Next.js 14?"
+    answer: "Use the Metadata API in the App Router by exporting a metadata object from your page or layout files."
+  - question: "Can Next.js generate dynamic sitemaps?"
+    answer: "Yes, you can create API routes that generate dynamic sitemaps based on your content."
+---
+
+Next.js has become the go-to framework for building SEO-friendly React applications. This guide covers everything you need to know about optimizing your Next.js site for search engines in 2024.
+
+## Why Next.js for SEO?
+
+Next.js provides several advantages for SEO:
+
+- **Server-Side Rendering (SSR)**: Content is rendered on the server, making it crawlable
+- **Static Site Generation (SSG)**: Pre-rendered pages load instantly
+- **Built-in Metadata API**: Easy meta tag management
+- **Image Optimization**: Automatic WebP conversion and lazy loading
+- **Fast Performance**: Optimized bundles and code splitting
+
+## App Router vs Pages Router
+
+### App Router (Recommended)
+
+The App Router (introduced in Next.js 13) offers:
+- Simpler metadata configuration
+- Better performance with React Server Components
+- Improved caching
+- Nested layouts
+
+### Pages Router
+
+The traditional approach still works but requires:
+- `next/head` for metadata
+- `getStaticProps` or `getServerSideProps`
+- More manual configuration
+
+## Metadata Configuration
+
+### Basic Metadata
+
+```typescript
+// app/page.tsx
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'My Page Title',
+  description: 'My page description',
+};
+```
+
+### Dynamic Metadata
+
+```typescript
+// app/blog/[slug]/page.tsx
+import type { Metadata } from 'next';
+import { getPostBySlug } from '@/lib/content';
+
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
+  
+  return {
+    title: post.title,
+    description: post.description,
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      images: [post.heroImage],
+    },
+  };
+}
+```
+
+### Advanced Metadata
+
+```typescript
+export const metadata: Metadata = {
+  // Basic
+  title: {
+    default: 'Site Name',
+    template: '%s | Site Name',
+  },
+  description: 'Site description',
+  
+  // Canonical
+  alternates: {
+    canonical: '/',
+  },
+  
+  // Robots
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  
+  // Open Graph
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://example.com',
+    siteName: 'Site Name',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+      },
+    ],
+  },
+  
+  // Twitter
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Site Name',
+    description: 'Site description',
+    images: ['/twitter-image.jpg'],
+  },
+  
+  // Icons
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon-16x16.png',
+    apple: '/apple-touch-icon.png',
+  },
+  
+  // Manifest
+  manifest: '/site.webmanifest',
+  
+  // Verification
+  verification: {
+    google: 'google-site-verification-code',
+  },
+};
+```
+
+## Dynamic Sitemap Generation
+
+### Basic Sitemap
+
+```typescript
+// app/sitemap.ts
+import { MetadataRoute } from 'next';
+import { getAllPosts } from '@/lib/content';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getAllPosts();
+  
+  const postUrls = posts.map((post) => ({
+    url: `https://example.com/blog/${post.slug}`,
+    lastModified: post.updated || post.date,
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  }));
+  
+  return [
+    {
+      url: 'https://example.com',
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 1,
+    },
+    ...postUrls,
+  ];
+}
+```
+
+### Multiple Sitemaps
+
+```typescript
+// app/sitemap.xml/route.ts
+import { getAllPosts } from '@/lib/content';
+
+export async function GET() {
+  const posts = await getAllPosts();
+  
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  ${posts.map(post => `
+  <url>
+    <loc>https://example.com/blog/${post.slug}</loc>
+    <lastmod>${post.updated || post.date}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  `).join('')}
+</urlset>`;
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml',
+    },
+  });
+}
+```
+
+## Robots.txt
+
+```typescript
+// app/robots.ts
+import { MetadataRoute } from 'next';
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/admin/', '/api/'],
+    },
+    sitemap: 'https://example.com/sitemap.xml',
+  };
+}
+```
+
+## Structured Data (JSON-LD)
+
+```typescript
+// app/page.tsx
+import Script from 'next/script';
+
+export default function Page() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Site Name',
+    url: 'https://example.com',
+  };
+
+  return (
+    <>
+      <Script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      {/* Page content */}
+    </>
+  );
+}
+```
+
+## Image Optimization
+
+### Next.js Image Component
+
+```tsx
+import Image from 'next/image';
+
+export default function Hero() {
+  return (
+    <Image
+      src="/hero.jpg"
+      alt="Descriptive alt text"
+      width={1200}
+      height={630}
+      priority
+      quality={85}
+      sizes="(max-width: 768px) 100vw, 50vw"
+    />
+  );
+}
+```
+
+### Remote Images
+
+```typescript
+// next.config.js
+module.exports = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'cdn.example.com',
+      },
+    ],
+  },
+};
+```
+
+## Performance Optimization
+
+### Font Optimization
+
+```typescript
+// app/layout.tsx
+import { Inter } from 'next/font/google';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={inter.variable}>
+      <body className={inter.className}>{children}</body>
+    </html>
+  );
+}
+```
+
+### Script Optimization
+
+```tsx
+import Script from 'next/script';
+
+export default function Page() {
+  return (
+    <>
+      <Script
+        src="https://analytics.com/script.js"
+        strategy="lazyOnload"
+      />
+    </>
+  );
+}
+```
+
+## Handling Dynamic Routes
+
+### Generate Static Params
+
+```typescript
+// app/blog/[slug]/page.tsx
+import { getAllPosts } from '@/lib/content';
+
+export async function generateStaticParams() {
+  const posts = await getAllPosts();
+  
+  return posts.map((post) => ({
+    slug: post.slug,
+  }));
+}
+
+export const dynamicParams = false; // 404 for unknown slugs
+```
+
+### Revalidation
+
+```typescript
+// Revalidate every hour
+export const revalidate = 3600;
+
+// Or use on-demand revalidation
+// app/api/revalidate/route.ts
+import { revalidatePath } from 'next/cache';
+
+export async function POST(request: Request) {
+  const { path } = await request.json();
+  revalidatePath(path);
+  return Response.json({ revalidated: true });
+}
+```
+
+## Common SEO Issues and Fixes
+
+### Duplicate Content
+
+```typescript
+// Use canonical URLs
+export const metadata = {
+  alternates: {
+    canonical: '/original-page',
+  },
+};
+```
+
+### Pagination
+
+```typescript
+// Add rel prev/next
+export const metadata = {
+  alternates: {
+    prev: '/blog?page=1',
+    next: '/blog?page=3',
+  },
+};
+```
+
+### Hreflang
+
+```typescript
+export const metadata = {
+  alternates: {
+    canonical: '/en/page',
+    languages: {
+      'en-US': '/en/page',
+      'es-ES': '/es/page',
+      'fr-FR': '/fr/page',
+    },
+  },
+};
+```
+
+## Testing Your SEO
+
+### Lighthouse
+
+Run Lighthouse in Chrome DevTools to check:
+- SEO score
+- Performance
+- Accessibility
+- Best practices
+
+### Search Console
+
+Verify in Search Console:
+- Pages are indexed
+- No crawl errors
+- Core Web Vitals passing
+- Mobile usability OK
+
+### Rich Results Test
+
+Use Google's [Rich Results Test](https://search.google.com/test/rich-results) to validate structured data.
+
+## Best Practices Checklist
+
+- [ ] Use App Router for new projects
+- [ ] Configure metadata for every page
+- [ ] Generate dynamic sitemaps
+- [ ] Implement proper robots.txt
+- [ ] Add structured data
+- [ ] Optimize images with next/image
+- [ ] Use semantic HTML
+- [ ] Implement proper heading hierarchy
+- [ ] Add alt text to all images
+- [ ] Configure canonical URLs
+- [ ] Set up proper redirects
+- [ ] Monitor Core Web Vitals
+- [ ] Test on mobile devices
+- [ ] Validate HTML and structured data
+
+## Next Steps
+
+Continue your Next.js SEO journey:
+
+1. [Set up dynamic metadata](/blog/dynamic-metadata-nextjs)
+2. [Generate sitemaps automatically](/blog/dynamic-sitemap-nextjs)
+3. [Implement structured data](/blog/structured-data-nextjs)
+4. [Optimize Core Web Vitals](/blog/core-web-vitals-nextjs)
+
+## Conclusion
+
+Next.js provides excellent tools for SEO success. By following this guide and implementing these best practices, you'll create a website that performs well in search results and provides a great user experience.

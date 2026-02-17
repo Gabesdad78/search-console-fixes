@@ -1,0 +1,505 @@
+---
+title: "Dynamic Metadata in Next.js: Complete Implementation Guide"
+description: "Learn how to implement dynamic metadata in Next.js App Router. Generate SEO-friendly titles, descriptions, and Open Graph tags for dynamic pages."
+date: "2024-01-09"
+category: "Next.js SEO"
+tags: ["next.js", "metadata", "dynamic seo", "app router", "open graph"]
+author: "SEO Fixes Hub"
+heroImage:
+  src: "/images/posts/dynamic-metadata-nextjs/hero.webp"
+  alt: "Next.js code showing dynamic metadata generation with TypeScript"
+faq:
+  - question: "Can I use dynamic metadata with Next.js App Router?"
+    answer: "Yes, the App Router has built-in support for dynamic metadata through the generateMetadata function."
+  - question: "How do I generate metadata for dynamic routes?"
+    answer: "Export an async generateMetadata function from your page component that returns a Metadata object based on route parameters."
+  - question: "Does dynamic metadata affect performance?"
+    answer: "No, metadata generation happens server-side and doesn't impact client-side performance."
+  - question: "Can I use dynamic metadata with client components?"
+    answer: "No, metadata must be generated in server components. Client components can't export metadata."
+---
+
+Dynamic metadata is essential for SEO in applications with dynamic content like blogs, e-commerce sites, and dashboards. This guide shows you how to implement dynamic metadata in Next.js App Router.
+
+## Understanding Dynamic Metadata
+
+### What is Dynamic Metadata?
+
+Dynamic metadata changes based on:
+- Route parameters (e.g., `/blog/[slug]`)
+- Query parameters
+- Fetched data
+- User context
+
+### Why Use Dynamic Metadata?
+
+- Unique titles for each page
+- Accurate social sharing previews
+- Better click-through rates
+- Improved SEO for dynamic content
+
+## Basic Implementation
+
+### Static Metadata (Review)
+
+```typescript
+// app/page.tsx
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Home Page',
+  description: 'Welcome to our site',
+};
+```
+
+### Dynamic Metadata Function
+
+```typescript
+// app/blog/[slug]/page.tsx
+import type { Metadata } from 'next';
+
+export async function generateMetadata({ params }): Promise<Metadata> {
+  return {
+    title: `Post: ${params.slug}`,
+  };
+}
+```
+
+## Complete Dynamic Metadata Example
+
+### Blog Post Page
+
+```typescript
+// app/blog/[slug]/page.tsx
+import type { Metadata, ResolvingMetadata } from 'next';
+import { getPostBySlug } from '@/lib/content';
+
+interface Props {
+  params: { slug: string };
+}
+
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  // Fetch post data
+  const post = await getPostBySlug(params.slug);
+  
+  // Access parent metadata (optional)
+  const previousImages = (await parent).openGraph?.images || [];
+  
+  return {
+    title: post.title,
+    description: post.description,
+    
+    // Open Graph
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: 'article',
+      publishedTime: post.date,
+      modifiedTime: post.updated,
+      authors: [post.author],
+      tags: post.tags,
+      images: [
+        {
+          url: post.heroImage.src,
+          width: 1200,
+          height: 630,
+          alt: post.heroImage.alt,
+        },
+        ...previousImages,
+      ],
+    },
+    
+    // Twitter Card
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+      images: [post.heroImage.src],
+    },
+    
+    // Additional metadata
+    alternates: {
+      canonical: `/blog/${params.slug}`,
+    },
+    
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function BlogPost({ params }: Props) {
+  const post = await getPostBySlug(params.slug);
+  
+  return (
+    <article>
+      <h1>{post.title}</h1>
+      {/* Content */}
+    </article>
+  );
+}
+```
+
+## Advanced Patterns
+
+### Conditional Metadata
+
+```typescript
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
+  
+  // Handle not found
+  if (!post) {
+    return {
+      title: 'Post Not Found',
+      robots: { index: false },
+    };
+  }
+  
+  // Handle draft posts
+  if (post.status === 'draft') {
+    return {
+      title: post.title,
+      robots: { index: false, follow: false },
+    };
+  }
+  
+  // Regular published post
+  return {
+    title: post.title,
+    description: post.description,
+  };
+}
+```
+
+### Metadata with Search Params
+
+```typescript
+// app/search/page.tsx
+import type { Metadata } from 'next';
+
+interface Props {
+  searchParams: { q?: string };
+}
+
+export async function generateMetadata({ 
+  searchParams 
+}: Props): Promise<Metadata> {
+  const query = searchParams.q || '';
+  
+  return {
+    title: query 
+      ? `Search: ${query}` 
+      : 'Search',
+    description: query 
+      ? `Search results for "${query}"` 
+      : 'Search our site',
+    robots: {
+      // Don't index search result pages
+      index: !query,
+    },
+  };
+}
+```
+
+### E-commerce Product Page
+
+```typescript
+// app/products/[id]/page.tsx
+import type { Metadata } from 'next';
+import { getProduct } from '@/lib/products';
+
+interface Props {
+  params: { id: string };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct(params.id);
+  
+  if (!product) {
+    return {
+      title: 'Product Not Found',
+    };
+  }
+  
+  return {
+    title: `${product.name} - $${product.price}`,
+    description: product.description.slice(0, 160),
+    
+    openGraph: {
+      title: product.name,
+      description: product.shortDescription,
+      type: 'product',
+      images: product.images.map(img => ({
+        url: img.url,
+        alt: img.alt,
+      })),
+      // Product-specific Open Graph
+      url: `/products/${params.id}`,
+      siteName: 'Your Store',
+    },
+    
+    // Product structured data
+    other: {
+      'json-ld': JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.description,
+        image: product.images[0]?.url,
+        offers: {
+          '@type': 'Offer',
+          price: product.price,
+          priceCurrency: 'USD',
+          availability: product.inStock 
+            ? 'https://schema.org/InStock' 
+            : 'https://schema.org/OutOfStock',
+        },
+      }),
+    },
+  };
+}
+```
+
+## Using Parent Metadata
+
+### Inheriting from Layout
+
+```typescript
+// app/layout.tsx
+export const metadata: Metadata = {
+  title: {
+    template: '%s | My Site',
+    default: 'My Site',
+  },
+  description: 'Default description',
+};
+```
+
+```typescript
+// app/blog/[slug]/page.tsx
+export async function generateMetadata({ params }): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
+  
+  return {
+    // Uses template: "Post Title | My Site"
+    title: post.title,
+    // Overrides default description
+    description: post.description,
+  };
+}
+```
+
+### Merging with Parent
+
+```typescript
+export async function generateMetadata(
+  { params },
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
+  
+  // Get parent's Open Graph images
+  const parentImages = (await parent).openGraph?.images || [];
+  
+  return {
+    openGraph: {
+      // Add post image first, then parent's images
+      images: [post.heroImage, ...parentImages],
+    },
+  };
+}
+```
+
+## Error Handling
+
+### Graceful Failures
+
+```typescript
+export async function generateMetadata({ params }): Promise<Metadata> {
+  try {
+    const post = await getPostBySlug(params.slug);
+    
+    if (!post) {
+      return {
+        title: 'Not Found',
+        robots: { index: false },
+      };
+    }
+    
+    return {
+      title: post.title,
+      description: post.description,
+    };
+  } catch (error) {
+    // Return safe defaults on error
+    return {
+      title: 'Error Loading Page',
+      robots: { index: false },
+    };
+  }
+}
+```
+
+### Loading States
+
+```typescript
+export async function generateMetadata({ params }): Promise<Metadata> {
+  // Return immediately with basic info
+  return {
+    title: `Loading...`,
+  };
+}
+
+// Page component handles actual data fetching
+export default async function Page({ params }) {
+  const post = await getPostBySlug(params.slug);
+  // ...
+}
+```
+
+## Best Practices
+
+### 1. Keep Data Fetching Efficient
+
+```typescript
+// GOOD: Single query
+export async function generateMetadata({ params }) {
+  const post = await getPostBySlug(params.slug);
+  return { title: post.title };
+}
+
+// BAD: Multiple unnecessary queries
+export async function generateMetadata({ params }) {
+  const post = await getPostBySlug(params.slug);
+  const author = await getAuthor(post.authorId);
+  const category = await getCategory(post.categoryId);
+  // ...
+}
+```
+
+### 2. Handle Missing Data
+
+```typescript
+export async function generateMetadata({ params }) {
+  const post = await getPostBySlug(params.slug);
+  
+  return {
+    title: post?.title || 'Post Not Found',
+    description: post?.description || 'The requested post could not be found.',
+    robots: post ? { index: true } : { index: false },
+  };
+}
+```
+
+### 3. Use Proper Types
+
+```typescript
+import type { Metadata, ResolvingMetadata } from 'next';
+
+interface Props {
+  params: {
+    slug: string;
+  };
+  searchParams: {
+    [key: string]: string | string[] | undefined;
+  };
+}
+
+export async function generateMetadata(
+  { params, searchParams }: Props,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  // ...
+}
+```
+
+### 4. Cache When Possible
+
+```typescript
+import { cache } from 'react';
+
+// Cache the data fetch
+const getPost = cache(async (slug: string) => {
+  return await getPostBySlug(slug);
+});
+
+export async function generateMetadata({ params }) {
+  const post = await getPost(params.slug);
+  // ...
+}
+
+export default async function Page({ params }) {
+  const post = await getPost(params.slug);
+  // Same cached data
+}
+```
+
+## Testing Dynamic Metadata
+
+### Browser Testing
+
+1. **View Page Source**
+   - Right-click → View Page Source
+   - Verify meta tags are present
+
+2. **Browser DevTools**
+   - Elements tab
+   - Search for `<meta` tags
+   - Verify in `<head>`
+
+3. **Social Sharing Debuggers**
+   - Facebook Sharing Debugger
+   - Twitter Card Validator
+   - LinkedIn Post Inspector
+
+### Automated Testing
+
+```typescript
+// __tests__/metadata.test.ts
+import { generateMetadata } from '@/app/blog/[slug]/page';
+
+describe('Blog Post Metadata', () => {
+  it('generates correct metadata for a post', async () => {
+    const metadata = await generateMetadata({ 
+      params: { slug: 'test-post' } 
+    });
+    
+    expect(metadata.title).toBe('Test Post Title');
+    expect(metadata.description).toBeDefined();
+  });
+  
+  it('returns noindex for missing posts', async () => {
+    const metadata = await generateMetadata({ 
+      params: { slug: 'non-existent' } 
+    });
+    
+    expect(metadata.robots).toEqual({ index: false });
+  });
+});
+```
+
+## Common Mistakes
+
+1. **Not handling 404s** - Always return appropriate metadata for missing content
+2. **Forgetting Open Graph** - Social sharing is important
+3. **Too many database queries** - Share data between metadata and page
+4. **Not testing** - Verify metadata appears correctly
+5. **Ignoring parent metadata** - Use templates and merge appropriately
+
+## Next Steps
+
+Continue optimizing your Next.js SEO:
+
+1. [Generate dynamic sitemaps](/blog/dynamic-sitemap-nextjs)
+2. [Implement structured data](/blog/structured-data-nextjs)
+3. [Optimize images for SEO](/blog/nextjs-image-optimization)
+4. [Set up proper redirects](/blog/nextjs-redirects-seo)
+
+## Conclusion
+
+Dynamic metadata in Next.js App Router makes it easy to create SEO-friendly pages with unique titles, descriptions, and social previews. By following these patterns, you'll improve both search rankings and social sharing for your dynamic content.
